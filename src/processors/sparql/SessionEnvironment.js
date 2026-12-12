@@ -9,6 +9,26 @@ import ns from '../../utils/ns.js'
 // Load environment variables
 config()
 
+/**
+ * Fills ${NAME} in every string of the endpoint settings from the
+ * environment, so a password can live in .env rather than in endpoints.json:
+ *   "password": "${BLOG_SPARQL_PASSWORD}"
+ * A name that isn't set is an error, not an empty string.
+ */
+export function expandEnv(value, env = process.env) {
+    if (typeof value === 'string') {
+        return value.replace(/\$\{([A-Za-z_][A-Za-z0-9_]*)\}/g, (_, name) => {
+            if (env[name] === undefined) throw new Error(`endpoints settings use \${${name}}, which is not set`)
+            return env[name]
+        })
+    }
+    if (Array.isArray(value)) return value.map(v => expandEnv(v, env))
+    if (value && typeof value === 'object') {
+        return Object.fromEntries(Object.entries(value).map(([k, v]) => [k, expandEnv(v, env)]))
+    }
+    return value
+}
+
 class SessionEnvironment {
     constructor(processor) {
         this.processor = processor
@@ -36,7 +56,7 @@ ${logger.shorter(this.processor.config)}`)
         logger.debug(`SessionEnvironment.loadEndpoints filePath = ${filePath}`)
         try {
             const data = await fs.readFile(filePath, 'utf8')
-            this.endpoints = JSON.parse(data)
+            this.endpoints = expandEnv(JSON.parse(data))
         } catch (err) {
             logger.error(`Failed to load endpoints from ${filePath}: ${err.message}`)
             process.exit(1)
