@@ -14,45 +14,23 @@
             "**/spec/**",
             "**/examples/**"
         ],
-        "includePattern": "\\.(js|mjs|jsx|ts|tsx|md)$",
+        "includePattern": "\\.(js|mjs)$",
         "excludePattern": "(^|\\/|\\\\)(_|test|spec|copy|example|samples?)"
     },
     "opts": {
-        "template": "node_modules/better-docs",
         "destination": "./docs/jsdoc",
         "readme": "README.md",
         "recurse": true,
-        "verbose": true,
-        "tutorials": "./docs/jsdoc-tutorials"
+        "verbose": true
     },
     "plugins": [
-        "plugins/markdown",
-        "better-docs/category",
-        "better-docs/component"
+        "plugins/markdown"
     ],
-    "templates": {
-        "better-docs": {
-            "name": "Transmissions Framework",
-            "title": "Transmissions - Dataflow Processing Framework",
-            "navigation": [
-                {
-                    "label": "GitHub",
-                    "href": "https://github.com/danja/transmissions"
-                }
-            ]
-        },
-        "search": true
-    },
     "markdown": {
         "parser": "gfm",
         "hardwrap": false
     },
     "tags": {
-        "allowUnknownTags": [
-            "category",
-            "component",
-            "namespace",
-            "memberof"
-        ]
+        "allowUnknownTags": true
     }
 }

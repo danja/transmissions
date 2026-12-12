@@ -68,7 +68,7 @@ describe('ProcessorImpl', () => {
     SysUtils.copyMessage = vi.fn((msg) => ({ ...msg }))
 
     // Mock ProcessorSettings constructor
-    ProcessorSettings.mockImplementation(() => mockSettee)
+    ProcessorSettings.mockImplementation(function () { return mockSettee })
 
     processor = new ProcessorImpl(mockApp)
   })

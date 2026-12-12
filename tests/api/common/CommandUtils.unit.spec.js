@@ -29,7 +29,7 @@ vi.mock('child_process', () => ({
         stderr: { on: vi.fn() }
     }))
 }))
-vi.mock('../../utils/Logger.js', () => ({
+vi.mock('../../../src/utils/Logger.js', () => ({
     default: {
         setLogLevel: vi.fn(),
         debug: vi.fn(),
@@ -37,19 +37,19 @@ vi.mock('../../utils/Logger.js', () => ({
         silent: false
     }
 }))
-vi.mock('../../engine/AppManager.js', () => ({
-    default: vi.fn().mockImplementation(() => ({
+vi.mock('../../../src/engine/AppManager.js', () => ({
+    default: vi.fn().mockImplementation(function () { return ({
         initApp: vi.fn().mockResolvedValue({ listApps: vi.fn().mockResolvedValue(['app1', 'app2']), start: vi.fn().mockResolvedValue('started') }),
         listApps: vi.fn().mockResolvedValue(['app1', 'app2'])
-    }))
+    }) })
 }))
-vi.mock('../http/server/WebRunner.js', () => ({
-    default: vi.fn().mockImplementation(() => ({ start: vi.fn().mockResolvedValue() }))
+vi.mock('../../../src/api/http/server/WebRunner.js', () => ({
+    default: vi.fn().mockImplementation(function () { return ({ start: vi.fn().mockResolvedValue() }) })
 }))
-vi.mock('../http/server/EditorWebRunner.js', () => ({
-    default: vi.fn().mockImplementation(() => ({ start: vi.fn().mockResolvedValue(), stop: vi.fn().mockResolvedValue() }))
+vi.mock('../../../src/api/http/server/EditorWebRunner.js', () => ({
+    default: vi.fn().mockImplementation(function () { return ({ start: vi.fn().mockResolvedValue(), stop: vi.fn().mockResolvedValue() }) })
 }))
-vi.mock('./Defaults.js', () => ({
+vi.mock('../../../src/api/common/Defaults.js', () => ({
     default: { appsDir: 'apps' }
 }))
 
@@ -70,7 +70,7 @@ import CommandUtils from '../../../src/api/common/CommandUtils.js'
 
 // Helper to reset mocks
 async function resetLogger() {
-    const logger = (await import('../../utils/Logger.js')).default
+    const logger = (await import('../../../src/utils/Logger.js')).default
     logger.setLogLevel.mockClear()
     logger.debug.mockClear()
     logger.info.mockClear()
@@ -84,27 +84,20 @@ describe('CommandUtils', () => {
     it('should construct and call AppManager.listApps', async () => {
         const cu = new CommandUtils()
         const apps = await cu.listApps()
-        expect(apps).toEqual([]) // The current code returns [] due to the mock and how AppManager is used
+        expect(apps).toEqual(['app1', 'app2'])
     })
 
     it('should handle options and call AppManager.initApp/start', async () => {
-        // This test will throw because fs.promises.readdir returns [] and AppManager expects more
-        // So we just check that it throws or returns undefined
         const cu = new CommandUtils()
-        let result
-        try {
-            result = await cu.handleOptions({
-                app: 'testapp',
-                target: 'targetdir',
-                verbose: true,
-                silent: false,
-                test: false,
-                web: false
-            })
-        } catch (e) {
-            result = undefined
-        }
-        expect(result).toBeUndefined()
+        const result = await cu.handleOptions({
+            app: 'testapp',
+            target: 'targetdir',
+            verbose: true,
+            silent: false,
+            test: false,
+            web: false
+        })
+        expect(result).toBe('started')
     })
 
     // it('should launch the editor and handle SIGINT', async () => {

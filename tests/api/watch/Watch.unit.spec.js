@@ -198,7 +198,7 @@ describe('Watch', () => {
                 ])
             };
 
-            WatchConfig.mockImplementation(() => mockWatchConfig);
+            WatchConfig.mockImplementation(function () { return mockWatchConfig });
 
             const watch = new Watch();
             vi.spyOn(watch, 'startWatchSet').mockResolvedValue();
@@ -218,7 +218,7 @@ describe('Watch', () => {
                 getWatchSets: vi.fn().mockReturnValue([])
             };
 
-            WatchConfig.mockImplementation(() => mockWatchConfig);
+            WatchConfig.mockImplementation(function () { return mockWatchConfig });
 
             const watch = new Watch();
             await watch.start();
@@ -231,7 +231,7 @@ describe('Watch', () => {
                 load: vi.fn().mockRejectedValue(new Error('Config error'))
             };
 
-            WatchConfig.mockImplementation(() => mockWatchConfig);
+            WatchConfig.mockImplementation(function () { return mockWatchConfig });
 
             const mockExit = vi.spyOn(process, 'exit').mockImplementation(() => {});
 
