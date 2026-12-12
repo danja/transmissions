@@ -3,6 +3,7 @@ import logger from '../../utils/Logger.js'
 import ns from '../../utils/ns.js'
 
 import Processor from '../../model/Processor.js'
+import { entryDates } from './entryDates.js'
 
 // src/processors/postcraft/MakeEntry.js
 
@@ -165,24 +166,9 @@ class MakeEntry extends Processor {
     return { relative, slug }
   }
 
+  // From the file name or git history, not the file's own times (see entryDates.js).
   extractDates(message) {
-    const now = (new Date()).toISOString()
-    // TODO make note - FileReader gives date object
-    const created = message.meta.created.toISOString()
-    const modified = message.meta.modified.toISOString()
-    const dates = {
-      read: now,
-      created: created,
-      modified: modified
-    }
-
-    //  eg. 2024-04-19_hello-postcraft.md
-    const nonExt = message.filePath.split('.').slice(0, -1).join()
-    const shreds = nonExt.split('_')
-    //if (Date.parse(shreds[0])) { // filename version is not NaN
-    //dates.created = shreds[0]
-    //}
-    return dates
+    return entryDates(message.filePath, message.meta)
   }
 
   // first heading in the markdown

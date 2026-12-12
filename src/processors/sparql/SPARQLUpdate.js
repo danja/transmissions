@@ -2,6 +2,7 @@
 
 import axios from 'axios'
 import nunjucks from 'nunjucks'
+import { sparqlString } from './sparqlString.js'
 import crypto from 'crypto'
 import logger from '../../utils/Logger.js'
 import SlowableProcessor from '../../model/SlowableProcessor.js'
@@ -139,8 +140,9 @@ class SPARQLUpdate extends SlowableProcessor {
                 */
 
             logger.debug(`SPARQLUpdate: Rendering template with nunjucks...`)
-            nunjucks.configure({ autoescape: true })
-            var update = nunjucks.renderString(template, updateData)
+            const env = nunjucks.configure({ autoescape: true })
+            env.addFilter('sparqlString', sparqlString)
+            var update = env.renderString(template, updateData)
             logger.debug(`SPARQLUpdate: Template rendered, update length: ${update?.length || 0}`)
 
             if (update.includes('grepword')) logger.log(update)
